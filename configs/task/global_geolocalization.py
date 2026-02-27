@@ -24,4 +24,4 @@ class GlobalGeoLocalization(Config):
         self.dataset_dir = f"{self.project_dir}/dataset"
         self.image_query_dir = f"{self.dataset_dir}/image_queries"
         self.thumb_dir = f"{self.dataset_dir}/tiles/image_size_{self.thumb_resolution}_delta_{self.delta_degree}/thumb"
-        self.global_img_dir = f"{self.dataset_dir}/mars_global.jpg"
+        self.global_img_dir = f"{self.dataset_dir}/mars_map/mars_global.jpg"
