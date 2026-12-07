@@ -26,14 +26,21 @@ class PairedVLRetriever(RetrieverBase):
 
         image_features = image_features.astype("float32")
         text_features = text_features.astype("float32")
+        image_queries = self.database.get("image_query_features")
+        if image_queries is None:
+            image_queries = image_features
+        else:
+            image_queries = image_queries.astype("float32")
 
-        dist_i2t, idx_i2t = index_text.search(image_features, top_k)
+        dist_i2t, idx_i2t = index_text.search(image_queries, top_k)
         dist_t2i, idx_t2i = index_image.search(text_features, top_k)
 
         return {
             "keys": keys,
             "image_features": image_features,
             "text_features": text_features,
+            "image_query_features": image_queries,
+            "text_candidate_features": self.database.get("text_candidate_features"),
             "i2t": (idx_i2t, dist_i2t),
             "t2i": (idx_t2i, dist_t2i),
         }
@@ -76,6 +83,8 @@ class PairedVLRetriever(RetrieverBase):
                 "keys": keys,
                 "image_features": results.get("image_features"),
                 "text_features": results.get("text_features"),
+                "image_query_features": results.get("image_query_features"),
+                "text_candidate_features": results.get("text_candidate_features"),
             },
         }
 

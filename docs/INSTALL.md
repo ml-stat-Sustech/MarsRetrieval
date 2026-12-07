@@ -30,11 +30,23 @@ git clone https://github.com/TIGER-AI-Lab/VLM2Vec.git vlm2vec
 git clone https://huggingface.co/OpenSearch-AI/Ops-MM-embedding-v1-2B ops_mm_embedding
 
 # for qwen3_vl_embedding
-mkdir -p qwen3_vl_embedding
-cd qwen3_vl_embedding
-wget https://huggingface.co/Qwen/Qwen3-VL-Embedding-2B/raw/main/scripts/qwen3_vl_embedding.py
+git clone https://github.com/QwenLM/Qwen3-VL-Embedding.git qwen3_vl_embedding
 
 # for gme
 pip install transformers==4.51.3
 ```
 Note: the project default is `transformers==4.57.3` (see `requirements.txt`). Only install `4.51.3` if you specifically run `gme`.
+
+## Embedding model environments
+
+For the newer Transformers models, use a separate environment with the base requirements installed and then install the model's Transformers version.
+
+| Model | Transformers |
+|---|---|
+| WeMM-Embedding and Ovis-VL-Embedding | `5.2.0` |
+| UEmbed | `5.9.0` |
+| EmbeddingGemma-2 | `5.19.0` |
+
+Install `flash-attn` when running Ops-MM with its default attention backend.
+
+Seed1.6-Embedding-1215 uses the `doubao-embedding-vision-251215` multimodal embedding API. Set `SEED_EMBEDDING_API_KEY` (or `ARK_API_KEY`)—and optionally `SEED_EMBEDDING_BASE_URL` for a custom endpoint—before running `Seed16Embedding`.

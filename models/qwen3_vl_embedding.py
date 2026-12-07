@@ -7,10 +7,15 @@ import torch
 
 # Ensure third_party/qwen3_vl_embedding is importable
 _QWEN3_ROOT = Path(__file__).resolve().parents[1] / "third_party" / "qwen3_vl_embedding"
-if _QWEN3_ROOT.exists() and str(_QWEN3_ROOT) not in sys.path:
-    sys.path.append(str(_QWEN3_ROOT))
+_QWEN3_SOURCE = _QWEN3_ROOT / "src" / "models"
 
-from scirpts import Qwen3VLEmbedder  # type: ignore
+if (_QWEN3_ROOT / "scirpts.py").is_file() and not (_QWEN3_SOURCE / "qwen3_vl_embedding.py").is_file():
+    sys.path.append(str(_QWEN3_ROOT))
+    from scirpts import Qwen3VLEmbedder
+else:
+    if _QWEN3_SOURCE.is_dir() and str(_QWEN3_SOURCE) not in sys.path:
+        sys.path.append(str(_QWEN3_SOURCE))
+    from qwen3_vl_embedding import Qwen3VLEmbedder
 
 
 @dataclass

@@ -1,4 +1,5 @@
 import logging
+from importlib import import_module
 from typing import Optional
 
 from .image_encoder.base import ImageEncoderBase
@@ -24,6 +25,27 @@ from .text_encoder.aimv2_vl_text_encoder import AimV2VLTextEncoder
 from .text_encoder.jina_text_encoder import JinaTextEncoder
 from .text_encoder.openclip_text_encoder import OpenCLIPTextEncoder
 from .text_encoder.gme_text_encoder import GMETextEncoder
+
+
+_EMBEDDING_ENCODERS = {
+    "uembed": "UEmbed",
+    "wemm": "WeMM",
+    "ovis_vl": "OvisVL",
+    "embeddinggemma2": "EmbeddingGemma2",
+    "seed16_embedding": "Seed16Embedding",
+}
+
+
+def _build_embedding_encoder(args, device, encoder_type, modality):
+    cache_attr = f"_{encoder_type}_components"
+    components = getattr(args, cache_attr, None)
+    if components is None:
+        module = import_module(f".{encoder_type}", __package__)
+        components = getattr(module, f"build_{encoder_type}_components")(args, device)
+        setattr(args, cache_attr, components)
+    module = import_module(f".{modality}_encoder.{encoder_type}_{modality}_encoder", __package__)
+    encoder_class = getattr(module, f"{_EMBEDDING_ENCODERS[encoder_type]}{modality.title()}Encoder")
+    return encoder_class(components)
 
 
 def _infer_image_encoder_type(args) -> str:
@@ -130,6 +152,9 @@ def build_image_encoder(args, device) -> ImageEncoderBase:
     if task_name not in ("global_geolocalization", "landform_retrieval", "paired_image_text_retrieval"):
         raise ValueError(f"Unsupported task_name for image encoder: {task_name}")
     encoder_type = _infer_image_encoder_type(args)
+    if encoder_type in _EMBEDDING_ENCODERS:
+        return _build_embedding_encoder(args, device, encoder_type, "image")
+
     if encoder_type == "openclip":
         components = _get_openclip_components(args, device)
         return OpenCLIPImageEncoder(components, device)
@@ -189,6 +214,9 @@ def build_text_encoder(args, device) -> Optional[TextEncoderBase]:
     if task_name not in ("global_geolocalization", "landform_retrieval", "paired_image_text_retrieval"):
         raise ValueError(f"Unsupported task_name for text encoder: {task_name}")
     encoder_type = getattr(args, "text_encoder_type", None) or "openclip"
+    if encoder_type in _EMBEDDING_ENCODERS:
+        return _build_embedding_encoder(args, device, encoder_type, "text")
+
     if encoder_type == "openclip":
         components = _get_openclip_components(args, device)
         return OpenCLIPTextEncoder(components, device)

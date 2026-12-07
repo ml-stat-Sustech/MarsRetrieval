@@ -126,12 +126,26 @@ class PairedVLRetrievalDatabaseBuilder(DatasetBuilderBase):
         image_feat_path = os.path.join(db_dir, "image_features.npy")
         text_feat_path = os.path.join(db_dir, "text_features.npy")
         keys_path = os.path.join(db_dir, "keys.npy")
+        image_query_path = os.path.join(db_dir, "image_query_features.npy")
+        text_candidate_path = os.path.join(db_dir, "text_candidate_features.npy")
+        has_image_query = hasattr(image_encoder, "encode_image_query")
+        has_text_candidate = hasattr(text_encoder, "encode_text_candidate")
+        cache_paths = [image_feat_path, text_feat_path, keys_path]
+        if has_image_query:
+            cache_paths.append(image_query_path)
+        if has_text_candidate:
+            cache_paths.append(text_candidate_path)
+        image_queries = text_candidates = None
 
-        if os.path.exists(image_feat_path) and os.path.exists(text_feat_path) and os.path.exists(keys_path):
+        if all(os.path.exists(path) for path in cache_paths):
             logging.info("Loading cached cross-modal database from %s", db_dir)
             image_features = np.load(image_feat_path)
             text_features = np.load(text_feat_path)
             keys = np.load(keys_path).tolist()
+            if has_image_query:
+                image_queries = np.load(image_query_path)
+            if has_text_candidate:
+                text_candidates = np.load(text_candidate_path)
             if getattr(args, "feature_dim", None) is None:
                 args.feature_dim = image_features.shape[1]
         else:
@@ -140,7 +154,7 @@ class PairedVLRetrievalDatabaseBuilder(DatasetBuilderBase):
                 for fname in os.listdir(dataset_dir)
                 if fname.endswith(".tar")
             )
-            caption_key = getattr(args, "caption_key", None) or "qwen3_fused_caption"
+            caption_key = getattr(args, "caption_key", None) or "refined_caption"
             dataset = CrossModalWDSDataset(tar_paths, caption_key)
             encoder_collate = getattr(image_encoder, "collate_fn", None)
             preprocess = image_encoder.get_processor()
@@ -173,6 +187,8 @@ class PairedVLRetrievalDatabaseBuilder(DatasetBuilderBase):
 
             image_feats = []
             text_feats = []
+            image_query_feats = []
+            text_candidate_feats = []
             keys = []
 
             total_batches = int(np.ceil(total_pairs / args.batch_size_database)) if total_pairs else None
@@ -185,6 +201,10 @@ class PairedVLRetrievalDatabaseBuilder(DatasetBuilderBase):
                 with torch.no_grad():
                     img_features = image_encoder.encode_image(batch_images).cpu().numpy()
                     txt_features = text_encoder.encode_text(batch_caps).cpu().numpy()
+                    if has_image_query:
+                        image_query_feats.append(image_encoder.encode_image_query(batch_images).cpu().numpy())
+                    if has_text_candidate:
+                        text_candidate_feats.append(text_encoder.encode_text_candidate(batch_caps).cpu().numpy())
                 image_feats.append(img_features)
                 text_feats.append(txt_features)
                 keys.extend(batch_keys)
@@ -196,17 +216,25 @@ class PairedVLRetrievalDatabaseBuilder(DatasetBuilderBase):
 
             np.save(image_feat_path, image_features)
             np.save(text_feat_path, text_features)
+            if has_image_query:
+                image_queries = np.concatenate(image_query_feats, axis=0).astype("float32")
+                np.save(image_query_path, image_queries)
+            if has_text_candidate:
+                text_candidates = np.concatenate(text_candidate_feats, axis=0).astype("float32")
+                np.save(text_candidate_path, text_candidates)
             np.save(keys_path, np.array(keys))
             logging.info("Saved cross-modal features to %s", db_dir)
 
         index_text = faiss.IndexFlatIP(text_features.shape[1])
-        index_text.add(text_features)
+        index_text.add(text_candidates if has_text_candidate else text_features)
         index_image = faiss.IndexFlatIP(image_features.shape[1])
         index_image.add(image_features)
 
         return {
             "image_features": image_features,
             "text_features": text_features,
+            "image_query_features": image_queries,
+            "text_candidate_features": text_candidates,
             "keys": keys,
             "index_text": index_text,
             "index_image": index_image,

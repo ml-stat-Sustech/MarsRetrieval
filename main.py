@@ -30,6 +30,7 @@ def _parse_args():
     parser.add_argument("--output_dir", type=str, default=None, help="Where to store retrieval outputs.")
     parser.add_argument("--top_k", type=int, default=None, help="Top-K retrieval results to keep.")
     parser.add_argument("--db_dir", type=str, default=None, help="Optional database directory override.")
+    parser.add_argument("--batch_size_database", type=int, default=None, help="Database encoding batch size override.")
     parser.add_argument(
         "--save_details",
         action="store_true",

@@ -48,12 +48,15 @@ class Config:
 
 
 def _iter_model_override_attrs(cfg):
-    for name, value in cfg.__class__.__dict__.items():
-        if name.startswith("_"):
-            continue
-        if callable(value):
-            continue
-        yield name
+    seen = set()
+    for config_class in type(cfg).__mro__:
+        if config_class is Config:
+            break
+        for name, value in vars(config_class).items():
+            if name.startswith("_") or name in seen or callable(value):
+                continue
+            seen.add(name)
+            yield name
 
 
 def _load_config_from_package(config_name: str, package: str, label: str):

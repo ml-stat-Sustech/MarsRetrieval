@@ -19,3 +19,5 @@ scikit-image
 opencv-contrib-python
 pyproj
 img2dataset==1.47.0
+datasets
+requests>=2.20.0

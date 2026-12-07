@@ -40,7 +40,7 @@ Please follow the instructions at [docs/DATASET.md](docs/DATASET.md) to prepare 
 
 ## Quick Start
 
-Example runs by task (e.g., [PE-Core](https://arxiv.org/abs/2504.13181), [Qwen3-VL-Embedding](https://arxiv.org/abs/2601.04720),  [MarScope](https://arxiv.org/abs/2601.15949)):
+Example runs by task (e.g., [PE-Core](https://arxiv.org/abs/2504.13181), [Qwen3-VL-Embedding](https://arxiv.org/abs/2601.04720), [MarScope](https://arxiv.org/abs/2601.15949)):
 
 **Paired Image-Text Retrieval**
 ```bash
@@ -72,41 +72,32 @@ bash scripts/geolocalization/qwen3_vl_embedding.sh ${GPU_ID}
 bash scripts/geolocalization/marscope.sh ${GPU_ID}
 ```
 
-For more models, see the scripts under [scripts/geolocalization](scripts/geolocalization), [scripts/landform_retrieval](scripts/landform_retrieval), and [scripts/paired_image_text_retrieval](scripts/paired_image_text_retrieval), respectively.
+For more models, see the scripts under [scripts/paired_image_text_retrieval](scripts/paired_image_text_retrieval), [scripts/landform_retrieval](scripts/landform_retrieval), and [scripts/geolocalization](scripts/geolocalization), or run [scripts/eval_embedding.sh](scripts/eval_embedding.sh) with model configs in [configs/model/model_factory.py](configs/model/model_factory.py).
 
 ## Supported Models
 
-**Encoder-based**
-
-| Model | Paper | Code |
-|---|---|---|
-| DFN2B-CLIP-ViT-L-14 | [link](https://arxiv.org/abs/2309.17425) | [link](https://github.com/apple/axlearn) |
-| ViT-L-16-SigLIP-384 | [link](https://arxiv.org/abs/2303.15343) | [link](https://github.com/google-research/big_vision) |
-| ViT-L-16-SigLIP2-512 | [link](https://arxiv.org/abs/2502.14786) | [link](https://github.com/google-research/big_vision) |
-| PE-Core-L-14-336 | [link](https://arxiv.org/abs/2504.13181) | [link](https://github.com/facebookresearch/perception_models) |
-| BGE-VL-large | [link](https://arxiv.org/abs/2412.14475) | [link](https://github.com/VectorSpaceLab/MegaPairs) |
-| aimv2-large-patch14-224 | [link](https://machinelearning.apple.com/research/multimodal-autoregressive) | [link](https://github.com/apple/ml-aim) |
-| aimv2-large-patch14-448 | [link](https://machinelearning.apple.com/research/multimodal-autoregressive) | [link](https://github.com/apple/ml-aim) |
-| dinov3-vitl16 | [link](https://arxiv.org/abs/2508.10104) | [link](https://github.com/facebookresearch/dinov3) |
-
-**MLLM-based**
-
-| Model | Paper | Code |
-|---|---|---|
-| E5-V | [link](https://arxiv.org/abs/2407.12580) | [link](https://github.com/kongds/E5-V) |
-| gme | [link](https://arxiv.org/abs/2412.16855) | [link](https://huggingface.co/Alibaba-NLP/gme-Qwen2-VL-2B-Instruct) |
-| B3++ | [link](https://arxiv.org/abs/2505.11293) | [link](https://huggingface.co/raghavlite/B3_Qwen2_2B) |
-| jina-embeddings-v4 | [link](https://arxiv.org/abs/2506.18902) | [link](https://huggingface.co/jinaai/jina-embeddings-v4) |
-| VLM2Vec-V2.0 | [link](https://arxiv.org/abs/2507.04590) | [link](https://tiger-ai-lab.github.io/VLM2Vec/) |
-| Ops-MM-embedding-v1 | [link](https://huggingface.co/OpenSearch-AI/Ops-MM-embedding-v1-2B) | [link](https://huggingface.co/OpenSearch-AI/Ops-MM-embedding-v1-2B) |
-| Qwen3-VL-Embedding | [link](https://arxiv.org/abs/2601.04720) | [link](https://github.com/QwenLM/Qwen3-VL-Embedding) |
-
-<!-- Note: If no formal paper is available, the Paper link points to the model card. -->
-
-<!-- ## Notes
-
-- Entrypoint: `main.py`
-- Runner scripts: `scripts/` -->
+| Category | Model |
+| --- | --- |
+| **Encoder-based** | [DFN2B-CLIP-ViT-L-14](https://arxiv.org/abs/2309.17425) |
+| | [ViT-L-16-SigLIP-384](https://arxiv.org/abs/2303.15343) |
+| | [ViT-L-16-SigLIP2-512](https://arxiv.org/abs/2502.14786) |
+| | [PE-Core-L-14-336](https://arxiv.org/abs/2504.13181) |
+| | [BGE-VL-large](https://arxiv.org/abs/2412.14475) |
+| | [AIMv2 (224 / 448)](https://machinelearning.apple.com/research/multimodal-autoregressive) |
+| | [DINOv3-ViT-L/16](https://arxiv.org/abs/2508.10104) |
+| | [MarScope](https://arxiv.org/abs/2601.15949) |
+| **MLLM-based** | [E5-V](https://arxiv.org/abs/2407.12580) |
+| | [GME](https://arxiv.org/abs/2412.16855) |
+| | [B3++](https://arxiv.org/abs/2505.11293) |
+| | [jina-embeddings-v4](https://arxiv.org/abs/2506.18902) |
+| | [VLM2Vec-V2.0](https://arxiv.org/abs/2507.04590) |
+| | [Ops-MM-embedding-v1](https://huggingface.co/OpenSearch-AI/Ops-MM-embedding-v1-2B) |
+| | [Qwen3-VL-Embedding](https://arxiv.org/abs/2601.04720) |
+| | [UEmbed](https://arxiv.org/abs/2608.02583) |
+| | [WeMM-Embedding](https://arxiv.org/abs/2608.24053) |
+| | [Ovis-VL-Embedding](https://arxiv.org/abs/2609.25165) |
+| | [EmbeddingGemma-2](https://huggingface.co/google/embeddinggemma-2) |
+| | Seed1.6-Embedding-1215 |
 
 ## Citation
 

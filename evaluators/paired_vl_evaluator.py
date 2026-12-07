@@ -29,9 +29,16 @@ class PairedVLEvaluator(EvaluatorBase):
         image_features = eval_input["image_features"]
         text_features = eval_input["text_features"]
 
-        sim_i2t = image_features @ text_features.T
+        image_queries = eval_input.get("image_query_features")
+        if image_queries is None:
+            image_queries = image_features
+        text_candidates = eval_input.get("text_candidate_features")
+        if text_candidates is None:
+            text_candidates = text_features
+
+        sim_i2t = image_queries @ text_candidates.T
         ranks_i2t = _compute_ranks(sim_i2t)
-        sim_t2i = sim_i2t.T
+        sim_t2i = text_features @ image_features.T
         ranks_t2i = _compute_ranks(sim_t2i)
 
         metrics = {

@@ -67,7 +67,22 @@ def _merge_args(args, args_dynamic):
         args.image_encoder_type = model_family
     # Default text encoder type follows the (possibly inferred) image encoder type if not explicitly set
     if args.text_encoder_type is None:
-        if args.image_encoder_type in ("openclip", "jina", "bge-vl", "e5-v", "vlm2vec", "aimv2_vl"):
+        if args.image_encoder_type in (
+            "openclip",
+            "jina",
+            "bge-vl",
+            "e5-v",
+            "vlm2vec",
+            "aimv2_vl",
+            "opsmm_v1",
+            "qwen3_vl_embedding",
+            "gme",
+            "uembed",
+            "wemm",
+            "ovis_vl",
+            "embeddinggemma2",
+            "seed16_embedding",
+        ):
             args.text_encoder_type = args.image_encoder_type
         else:
             args.text_encoder_type = "none"
@@ -77,6 +92,8 @@ def _merge_args(args, args_dynamic):
         args.resume_post_train = args_dynamic.resume_post_train
     if getattr(args_dynamic, "top_k", None):
         args.top_k = args_dynamic.top_k
+    if getattr(args_dynamic, "batch_size_database", None):
+        args.batch_size_database = args_dynamic.batch_size_database
     if getattr(args_dynamic, "db_dir", None):
         args.db_dir = args_dynamic.db_dir
     if not getattr(args, "db_dir", None):

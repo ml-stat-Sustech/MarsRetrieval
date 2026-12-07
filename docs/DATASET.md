@@ -64,7 +64,7 @@ $DATA/
 mkdir -p software
 cd software
 wget https://github.com/girder/large_image_wheels/raw/wheelhouse/GDAL-3.11.3.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl#sha256=a101c5c5782daf719722f4d5b9fdcf5149ed2bdee48c2758cf706758ef2b07d2
-pip install GDAL-3.10.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
+pip install GDAL-3.11.3.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
 cd ..
 ```
 1. Download HF dataset folders (ground_truth / image_queries / mars_map).

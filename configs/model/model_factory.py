@@ -79,6 +79,74 @@ class Qwen3VLEmbedding(Config):
 
 
 @dataclass
+class OpsMM7B(OpsMM):
+    model = "OpenSearch-AI/Ops-MM-embedding-v1-7B"
+
+
+@dataclass
+class Qwen3VLEmbedding8B(Qwen3VLEmbedding):
+    model = "Qwen/Qwen3-VL-Embedding-8B"
+    batch_size_database = 8
+
+
+@dataclass
+class UEmbed(Config):
+    image_encoder_type = "uembed"
+    text_encoder_type = "uembed"
+    model = "Alibaba-NLP/UEmbed-2B"
+    batch_size_database = 8
+
+
+@dataclass
+class UEmbed9B(UEmbed):
+    model = "Alibaba-NLP/UEmbed-9B"
+
+
+@dataclass
+class WeMM(Config):
+    image_encoder_type = "wemm"
+    text_encoder_type = "wemm"
+    model = "tencent/WeMM-Embedding-2B"
+    batch_size_database = 8
+
+
+@dataclass
+class WeMM9B(WeMM):
+    model = "tencent/WeMM-Embedding-9B"
+
+
+@dataclass
+class OvisVL(Config):
+    image_encoder_type = "ovis_vl"
+    text_encoder_type = "ovis_vl"
+    model = "ATH-MaaS/Ovis-VL-Embedding-2B"
+    batch_size_database = 8
+
+
+@dataclass
+class OvisVL9B(OvisVL):
+    model = "ATH-MaaS/Ovis-VL-Embedding-9B"
+
+
+@dataclass
+class EmbeddingGemma2(Config):
+    image_encoder_type = "embeddinggemma2"
+    text_encoder_type = "embeddinggemma2"
+    model = "google/embeddinggemma-2"
+    batch_size_database = 32
+
+
+@dataclass
+class Seed16Embedding(Config):
+    image_encoder_type = "seed16_embedding"
+    text_encoder_type = "seed16_embedding"
+    model = "doubao-embedding-vision-251215"
+    pretrained = "api"
+    batch_size_database = 16
+    seed16_embedding_dimensions = 1024
+
+
+@dataclass
 class GME(Config):
     image_encoder_type = "gme"
     text_encoder_type = "gme"
